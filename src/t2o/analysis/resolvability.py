@@ -73,6 +73,17 @@ class SeedAveragedInterval:
     seed_sd: float  # sample sd of `seed_deltas`; nan for one seed, where it does not exist
 
 
+@dataclass(frozen=True, slots=True)
+class SeedAveragedSpread:
+    """Bootstrap sds over val images of the two seed-averaged quantities, in mAP points.
+
+    The sample sd (ddof = 1) of each quantity across resamples, both read from one pass.
+    """
+
+    candidate_sd: float  # the candidate's seed-averaged mAP@50: the absolute score's u_image
+    delta_sd: float  # the seed-averaged candidate - baseline delta: the delta's u_image
+
+
 def _pair(
     candidate: Mapping[str, ImageStats], baseline: Mapping[str, ImageStats]
 ) -> tuple[list[ImageStats], list[ImageStats]]:
@@ -195,6 +206,34 @@ def _pair_seeds(
     return paired
 
 
+def _seed_scores(
+    paired: Mapping[int, tuple[list[ImageStats], list[ImageStats]]],
+    resamples: int,
+    seed: int,
+) -> np.ndarray:
+    """Every draw's per-seed mAP@50 of both arms, as fractions: ``(resamples, seeds, 2)``.
+
+    The one copy of the seed-averaged draw loop. One draw of image indices, n-out-of-n, serves
+    every seed of both arms, so a resample moves all of them together; the last axis is
+    (candidate, baseline).
+    """
+    pool = len(next(iter(paired.values()))[0])
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, pool, size=(resamples, pool))
+    return np.array(
+        [
+            [
+                (
+                    map50_from_stats([candidate_records[i] for i in draw]),
+                    map50_from_stats([baseline_records[i] for i in draw]),
+                )
+                for candidate_records, baseline_records in paired.values()
+            ]
+            for draw in draws
+        ]
+    )
+
+
 def seed_averaged_bootstrap(
     candidate: Mapping[int, Mapping[str, ImageStats]],
     baseline: Mapping[int, Mapping[str, ImageStats]],
@@ -210,20 +249,10 @@ def seed_averaged_bootstrap(
     """
     paired = _pair_seeds(candidate, baseline)
     pool = len(next(iter(paired.values()))[0])
-    rng = np.random.default_rng(seed)
-    draws = rng.integers(0, pool, size=(resamples, pool))
-    deltas = np.array(
-        [
-            np.mean(
-                [
-                    map50_from_stats([candidate_records[i] for i in draw])
-                    - map50_from_stats([baseline_records[i] for i in draw])
-                    for candidate_records, baseline_records in paired.values()
-                ]
-            )
-            for draw in draws
-        ]
-    )
+    scores = _seed_scores(paired, resamples, seed)
+    # The mean of per-seed differences, not a difference of means: the two differ in the last
+    # bits, and records 030-032 were computed this way.
+    deltas = np.mean(scores[:, :, 0] - scores[:, :, 1], axis=1)
     low, high = _POINTS_PER_UNIT * np.quantile(deltas, [alpha / 2, 1 - alpha / 2])
     seed_deltas = {
         s: _POINTS_PER_UNIT
@@ -248,6 +277,28 @@ def seed_averaged_bootstrap(
         delta=float(np.mean(values)),
         seed_deltas=seed_deltas,
         seed_sd=seed_sd,
+    )
+
+
+def seed_averaged_spread(
+    candidate: Mapping[int, Mapping[str, ImageStats]],
+    baseline: Mapping[int, Mapping[str, ImageStats]],
+    resamples: int = 10000,
+    seed: int = 0,
+) -> SeedAveragedSpread:
+    """Image-bootstrap sds of the candidate's seed-averaged mAP@50 and of the seed-averaged delta.
+
+    The uncertainty budget's u_image (uncertainty-budget ADR-01), per judge: one seeded pass of
+    `seed_averaged_bootstrap`'s draws serves both quantities, so the CPU-bound AP work is done
+    once. The sd is read directly, not derived from a percentile interval, which would assume
+    normality.
+    """
+    scores = _seed_scores(_pair_seeds(candidate, baseline), resamples, seed)
+    candidate_means = np.mean(scores[:, :, 0], axis=1)
+    deltas = np.mean(scores[:, :, 0] - scores[:, :, 1], axis=1)
+    return SeedAveragedSpread(
+        candidate_sd=_POINTS_PER_UNIT * float(np.std(candidate_means, ddof=1)),
+        delta_sd=_POINTS_PER_UNIT * float(np.std(deltas, ddof=1)),
     )
 
 
