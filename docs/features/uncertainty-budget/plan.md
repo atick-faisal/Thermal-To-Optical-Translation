@@ -59,6 +59,11 @@ new dependency.
     never duplicated.
   - Every mAP goes through `map50_from_stats` (`src/t2o/metrics/task.py`), which keeps one AP
     path (invariant 1).
+- **Bootstrap standard deviations (UNCERTAINTY-BUDGET-02):** the draw logic is shared with
+  `seed_averaged_bootstrap` only. `image_bootstrap` and `paired_image_bootstrap` are untouched.
+  No existing test pins an interval's value, so the byte-identity test's golden values are
+  captured from the current code before the refactor. The delta stays the mean of per-seed
+  differences, and the bootstrap standard deviation divides by n − 1, matching `seed_sd`.
 - **Seed and judge components:** computed from the same per-image records as the image term,
   after `restrict_classes`. Under ADR-01 every export is re-scored by both judges anyway, so
   `metrics.json` serves only the re-score check below.
