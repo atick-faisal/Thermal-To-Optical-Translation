@@ -19,6 +19,7 @@ from t2o.analysis.resolvability import (
     paired_image_bootstrap,
     resolves,
     seed_averaged_bootstrap,
+    seed_averaged_spread,
 )
 from t2o.metrics.task import ImageStats, map50_from_stats
 
@@ -167,6 +168,22 @@ def test_per_seed_deltas_are_pool_deltas_in_points_and_the_ci_brackets_their_mea
     assert interval.low < interval.delta < interval.high
 
 
+def test_the_seed_averaged_interval_is_byte_identical_to_the_pre_spread_code() -> None:
+    """Pins records 030-032's path: values captured before the draw loop became shared.
+
+    Every other seed-averaged test compares the function with itself, so a refactor that moved
+    every interval would pass them all (uncertainty-budget plan, Tech Stack / Approach).
+    """
+    candidate, baseline = _seeded(hit_rate=0.8, offset=10), _seeded(hit_rate=0.5, offset=20)
+
+    interval = seed_averaged_bootstrap(candidate, baseline, resamples=RESAMPLES, seed=0)
+
+    assert interval.low == 15.564823149736764
+    assert interval.high == 33.129342134073276
+    assert interval.half_width == 8.782259492168256
+    assert interval.delta == 24.403471099289977
+
+
 def test_a_modtr_far_ahead_fails_and_a_loop_far_ahead_passes() -> None:
     weak, strong = _seeded(hit_rate=0.3, offset=10), _seeded(hit_rate=0.9, offset=20)
 
@@ -202,3 +219,56 @@ def test_non_inferior_strictly_above_minus_delta_only() -> None:
     assert not non_inferior(-5.01)
     assert non_inferior(-2.4, delta=2.5)
     assert not non_inferior(-2.6, delta=2.5)
+
+
+def test_identical_arms_give_a_zero_delta_sd_but_keep_the_candidates_own_spread() -> None:
+    arms = _seeded(hit_rate=0.7, offset=0)
+
+    spread = seed_averaged_spread(arms, arms, resamples=RESAMPLES)
+
+    assert spread.delta_sd == 0.0
+    assert spread.candidate_sd > 0.0
+
+
+def test_a_fixed_seed_reproduces_both_sds_and_another_seed_moves_them() -> None:
+    candidate, baseline = _seeded(hit_rate=0.8, offset=10), _seeded(hit_rate=0.5, offset=20)
+
+    first = seed_averaged_spread(candidate, baseline, resamples=RESAMPLES, seed=0)
+
+    assert first == seed_averaged_spread(candidate, baseline, resamples=RESAMPLES, seed=0)
+    assert first != seed_averaged_spread(candidate, baseline, resamples=RESAMPLES, seed=1)
+
+
+def test_the_sds_are_in_map_points_over_the_bootstrap_interval_draws() -> None:
+    """Recomputed by hand from the same seeded draws `seed_averaged_bootstrap` takes."""
+    candidate, baseline = _seeded(hit_rate=0.8, offset=10), _seeded(hit_rate=0.5, offset=20)
+
+    spread = seed_averaged_spread(candidate, baseline, resamples=RESAMPLES, seed=0)
+
+    stems = sorted(candidate[SEEDS[0]])
+    draws = np.random.default_rng(0).integers(0, POOL_SIZE, size=(RESAMPLES, POOL_SIZE))
+    scores = np.array(
+        [
+            [
+                [
+                    map50_from_stats([arm[seed][stems[i]] for i in draw])
+                    for arm in (candidate, baseline)
+                ]
+                for seed in SEEDS
+            ]
+            for draw in draws
+        ]
+    )
+    expected_candidate = 100 * np.std(scores[:, :, 0].mean(axis=1), ddof=1)
+    expected_delta = 100 * np.std((scores[:, :, 0] - scores[:, :, 1]).mean(axis=1), ddof=1)
+    assert spread.candidate_sd == pytest.approx(expected_candidate)
+    assert spread.delta_sd == pytest.approx(expected_delta)
+    assert 1.0 < spread.delta_sd < 20.0  # points, not a fraction 100 times smaller
+
+
+def test_the_spread_refuses_unpaired_seeds_as_the_interval_does() -> None:
+    candidate, baseline = _seeded(hit_rate=0.8, offset=10), _seeded(hit_rate=0.5, offset=20)
+    del baseline[3]
+
+    with pytest.raises(UnpairedSeedsError, match="different seeds"):
+        seed_averaged_spread(candidate, baseline, resamples=RESAMPLES)
