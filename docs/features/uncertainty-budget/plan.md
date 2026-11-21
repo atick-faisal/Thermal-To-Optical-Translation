@@ -1,7 +1,7 @@
 ---
 slug: uncertainty-budget
 title: Uncertainty budget for the headline measurement
-status: in-progress
+status: shipped
 created: 2026-11-21
 ---
 
