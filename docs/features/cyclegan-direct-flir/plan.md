@@ -1,7 +1,7 @@
 ---
 slug: cyclegan-direct-flir
 title: CycleGAN as the direct translator on FLIR
-status: in-progress
+status: shipped
 created: 2026-11-17
 ---
 
