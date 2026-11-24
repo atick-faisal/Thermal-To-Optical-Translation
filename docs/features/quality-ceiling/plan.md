@@ -1,7 +1,7 @@
 ---
 slug: quality-ceiling
 title: Ground-truth quality ceiling
-status: planned
+status: in-progress
 created: 2026-11-24
 ---
 
