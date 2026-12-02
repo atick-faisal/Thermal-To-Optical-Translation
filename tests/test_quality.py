@@ -1,13 +1,24 @@
-"""The weight-free quality scorers on synthetic tensors (quality-ceiling plan, Q2)."""
+"""The quality scorers on synthetic tensors, with CLIP-IQA's model stubbed (quality-ceiling Q2)."""
 
 from __future__ import annotations
+
+import re
+from pathlib import Path
 
 import pytest
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 
-from t2o.metrics.quality import QualityError, noise_sigma, sharpness, total_variation
+import t2o.metrics.quality as quality
+from t2o.metrics.quality import (
+    ClipIqaWeightsError,
+    QualityError,
+    clip_iqa,
+    noise_sigma,
+    sharpness,
+    total_variation,
+)
 
 SIZE = 128
 
@@ -75,3 +86,88 @@ def test_rejects_anything_but_one_small_channel_image(shape: tuple[int, ...]) ->
     for scorer in (sharpness, noise_sigma, total_variation):
         with pytest.raises(QualityError):
             scorer(torch.zeros(shape))
+
+
+# ----------------------------------------------------------------------------- CLIP-IQA
+# The real model needs piq's weights, which this Mac does not have. Every test stubs
+# `_build_clip_iqa`, the one function that loads them, so nothing is ever downloaded.
+
+
+class _FakeClipIqa:
+    """Records what it was fed. Scores an image as its mean, like a torchmetrics Metric would."""
+
+    def __init__(self) -> None:
+        self.state: list[Tensor] = []
+        self.seen: list[Tensor] = []
+
+    def to(self, _device: object) -> _FakeClipIqa:
+        return self
+
+    def update(self, images: Tensor) -> None:
+        self.state.append(images)
+        self.seen.append(images)
+
+    def compute(self) -> Tensor:
+        # A missing reset() would leave two images here, and .item() would then fail.
+        return torch.cat(self.state).mean(dim=(1, 2, 3)).squeeze()
+
+    def reset(self) -> None:
+        self.state.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_clip_iqa_cache() -> object:
+    quality._load_clip_iqa.cache_clear()
+    yield
+    quality._load_clip_iqa.cache_clear()
+
+
+@pytest.fixture
+def fake_clip_iqa(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[_FakeClipIqa]:
+    """Weights present on disk, and a builder that records every model it builds."""
+    weights = tmp_path / "RN50.pt"
+    weights.touch()
+    monkeypatch.setattr(quality, "CLIP_IQA_WEIGHTS", weights)
+    built: list[_FakeClipIqa] = []
+
+    def _build() -> _FakeClipIqa:
+        built.append(_FakeClipIqa())
+        return built[-1]
+
+    monkeypatch.setattr(quality, "_build_clip_iqa", _build)
+    return built
+
+
+def test_clip_iqa_refuses_missing_weights_before_loading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    missing = tmp_path / "clip" / "RN50.pt"
+    monkeypatch.setattr(quality, "CLIP_IQA_WEIGHTS", missing)
+
+    def _must_not_load() -> object:
+        raise AssertionError("the model was built before the weights were checked")
+
+    monkeypatch.setattr(quality, "_build_clip_iqa", _must_not_load)
+
+    with pytest.raises(ClipIqaWeightsError, match=re.escape(str(missing))):
+        clip_iqa(torch.zeros(3, 16, 16))
+
+
+def test_clip_iqa_loads_the_model_once_and_lazily(fake_clip_iqa: list[_FakeClipIqa]) -> None:
+    assert fake_clip_iqa == []
+    first = clip_iqa(torch.full((3, 16, 16), 0.25))
+    second = clip_iqa(torch.full((3, 16, 16), 0.75))
+    assert len(fake_clip_iqa) == 1
+    assert (first, second) == (pytest.approx(0.25), pytest.approx(0.75))
+
+
+def test_clip_iqa_feeds_one_rgb_image(fake_clip_iqa: list[_FakeClipIqa]) -> None:
+    score = clip_iqa(torch.full((1, 16, 24), 0.5))
+    assert isinstance(score, float)
+    assert fake_clip_iqa[0].seen[0].shape == (1, 3, 16, 24)
+
+
+def test_clip_iqa_rejects_a_batch(fake_clip_iqa: list[_FakeClipIqa]) -> None:
+    with pytest.raises(QualityError):
+        clip_iqa(torch.zeros(2, 3, 16, 16))
+    assert fake_clip_iqa == []
