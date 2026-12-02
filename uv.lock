@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "sys_platform == 'win32' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu'",
@@ -27,7 +27,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "safetensors" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
 ]
@@ -60,7 +60,7 @@ version = "4.14.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "idna" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/61/cc/a381afa6efea9f496eff839d4a6a1aed3bfafc7b3ab4b0d1b243a12573dd/anyio-4.14.2.tar.gz", hash = "sha256:cfa139f3ed1a23ee8f88a145ddb5ac7605b8bbfd8592baacd7ce3d8bb4313c7f", size = 260176, upload-time = "2026-07-12T20:29:07.082Z" }
 wheels = [
@@ -155,7 +155,7 @@ name = "click"
 version = "8.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "colorama", marker = "sys_platform == 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/76/d4/81420972a676e8ffea40450d8c8c92943e7218a78fe9b64359836cc9876b/click-8.4.2.tar.gz", hash = "sha256:9a6cea6e60b17ebe0a44c5cc636d94f09bd66142c1cd7d8b4cd731c4917a15f6", size = 338000, upload-time = "2026-06-24T17:45:15.148Z" }
 wheels = [
@@ -578,7 +578,7 @@ dependencies = [
     { name = "click" },
     { name = "filelock" },
     { name = "fsspec" },
-    { name = "hf-xet", marker = "platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "hf-xet", marker = "platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'" },
     { name = "httpx" },
     { name = "packaging" },
     { name = "pyyaml" },
@@ -739,11 +739,11 @@ dependencies = [
     { name = "numpy" },
     { name = "scipy" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "tqdm" },
@@ -1205,7 +1205,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "safetensors" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "tqdm" },
@@ -1285,6 +1285,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/18/f0/a5595c1e8c3ae44b9828cb2f0fa8155e5095ef04d6327b8f61cf44a3df85/pillow-12.3.0-cp315-cp315t-win32.whl", hash = "sha256:1657923d2d45afb66526e5b933e5b3052e6bdea196c90d3abb2424e18c77dae8", size = 6474384, upload-time = "2026-07-01T11:56:18.855Z" },
     { url = "https://files.pythonhosted.org/packages/e4/04/62bcd9f844984c5938d3b05264a61d797a29d3e0812341a8204af70bbdee/pillow-12.3.0-cp315-cp315t-win_amd64.whl", hash = "sha256:8cd2f7bdda092d99c9fc2fb7391354f306d01443d22785d0cbfafa2e2c8bb418", size = 7243537, upload-time = "2026-07-01T11:56:21.214Z" },
     { url = "https://files.pythonhosted.org/packages/3d/68/1f3066acedf37673694a7141381d8f811ae97f30d34413d236abe7d489f1/pillow-12.3.0-cp315-cp315t-win_arm64.whl", hash = "sha256:06ff022112bc9cbf83b60f8e028d94ad87b60621706487e65f673de61610ab59", size = 2567491, upload-time = "2026-07-01T11:56:23.506Z" },
+]
+
+[[package]]
+name = "piq"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8a/ae/9274f8e3f216759311a460a896594f04aade8a9f1171c0a732cc613c3b21/piq-0.8.0.tar.gz", hash = "sha256:ea74938ce11845d63fed3185694cdf9641f85bd19718dc3394f8008811b847d4", size = 91316, upload-time = "2023-07-04T21:28:05.877Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/49/e198c355bc01a1bb3aff5d41a8fe7c8a0502ad7a4063865d2c9dd270cb0f/piq-0.8.0-py3-none-any.whl", hash = "sha256:bad83f8e68bad6c09df09c2bdf50d1e8ccf5e852d7b64562317c27ed5eb63159", size = 106872, upload-time = "2023-07-04T21:28:03.532Z" },
 ]
 
 [[package]]
@@ -1567,7 +1582,7 @@ name = "pytest"
 version = "9.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "colorama", marker = "sys_platform == 'win32'" },
     { name = "iniconfig" },
     { name = "packaging" },
     { name = "pluggy" },
@@ -1942,16 +1957,17 @@ dependencies = [
     { name = "numpy" },
     { name = "peft" },
     { name = "pillow" },
+    { name = "piq" },
     { name = "pycocotools" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "torchmetrics", extra = ["image"] },
     { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "transformers" },
@@ -1990,6 +2006,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.0" },
     { name = "peft", specifier = ">=0.14" },
     { name = "pillow", specifier = ">=11.0" },
+    { name = "piq", specifier = ">=0.8" },
     { name = "pycocotools", specifier = ">=2.0.8" },
     { name = "pydantic", specifier = ">=2.9" },
     { name = "pyyaml", specifier = ">=6.0" },
@@ -2076,19 +2093,19 @@ resolution-markers = [
 dependencies = [
     { name = "cuda-bindings", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "filelock", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "fsspec", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "jinja2", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "networkx", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "filelock", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "fsspec", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "jinja2", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "networkx", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "nvidia-cublas", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "nvidia-cudnn-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "nvidia-cusparselt-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "nvidia-nccl-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "nvidia-nvshmem-cu13", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "setuptools", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "sympy", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "setuptools", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "sympy", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "triton", marker = "(sys_platform == 'linux' and extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "typing-extensions", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "typing-extensions", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f0/54/efb7ebca77970012b0cc21687a55d70eb2ba514b2c2b8e18d9fb1222f3be/torch-2.12.1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:d2dd0f2c5f7ccbddaf34cade0deaf476808368f902b9cdb7f36a2ab42301bc0e", size = 87991951, upload-time = "2026-06-17T21:07:49.309Z" },
@@ -2193,11 +2210,11 @@ dependencies = [
     { name = "numpy" },
     { name = "pillow" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "tqdm" },
@@ -2216,7 +2233,7 @@ dependencies = [
     { name = "numpy" },
     { name = "packaging" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
 ]
@@ -2230,7 +2247,7 @@ image = [
     { name = "scipy" },
     { name = "torch-fidelity" },
     { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
 ]
@@ -2263,9 +2280,9 @@ resolution-markers = [
     "sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "numpy", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "pillow", marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "numpy", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "pillow", marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/82/2e8fdc19e4f0bbe31d403a55d78318bcea4afcd3083e1e4700ef61ebb893/torchvision-0.27.1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:448abfc3baba984da4577f737209e445da6be93e3b5f4799d90162bf61e3f485", size = 1852105, upload-time = "2026-06-17T21:09:33.695Z" },
@@ -2347,7 +2364,7 @@ name = "tqdm"
 version = "4.70.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "colorama", marker = "sys_platform == 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/21/3b/6c24bec5be5e743ffd99576daa5cc077722fc7d5bbc00bd133fa0c698dc6/tqdm-4.70.0.tar.gz", hash = "sha256:55b0b0dbd97462d06ebee91e4dac24ed4d4702be82b24f07e6c1d27e08cea220", size = 795438, upload-time = "2026-07-27T11:33:15.271Z" }
 wheels = [
@@ -2395,7 +2412,7 @@ version = "0.27.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
-    { name = "colorama", marker = "sys_platform == 'win32' or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "colorama", marker = "sys_platform == 'win32'" },
     { name = "rich" },
     { name = "shellingham" },
 ]
@@ -2441,11 +2458,11 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "torchvision", version = "0.27.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torchvision", version = "0.27.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torchvision", version = "0.27.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
     { name = "ultralytics-thop" },
@@ -2462,7 +2479,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "torch", version = "2.12.1", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform == 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
-    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu') or (extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu')" },
+    { name = "torch", version = "2.12.1", source = { registry = "https://pypi.org/simple" }, marker = "(extra != 'extra-30-thermal-to-optical-translation-cpu' and extra != 'extra-30-thermal-to-optical-translation-gpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "(sys_platform != 'darwin' and extra == 'extra-30-thermal-to-optical-translation-cpu') or (extra == 'extra-30-thermal-to-optical-translation-cpu' and extra == 'extra-30-thermal-to-optical-translation-gpu')" },
     { name = "torch", version = "2.12.1+cu130", source = { registry = "https://download.pytorch.org/whl/cu130" }, marker = "extra == 'extra-30-thermal-to-optical-translation-gpu'" },
 ]

@@ -33,6 +33,7 @@ dependencies = [
     "lpips>=0.1.4",
     "torchmetrics[image]>=1.6",
     "pycocotools>=2.0.8",
+    "piq>=0.8",
 ]
 
 # torch/torchvision are declared here as well so that `--extra cpu` / `--extra gpu`
