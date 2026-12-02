@@ -17,6 +17,11 @@ resolve. Its interval is `seed_averaged_bootstrap`: one draw of the whole val po
 each seed's mAP@50 recomputed for both arms on that draw, the delta averaged across seeds. It
 draws n-out-of-n, not `paired_image_bootstrap`'s 100: that size was the test split's, and with
 no test split the val pool is the reporting unit. `non_inferior` is the pre-registered pass rule.
+
+**The quality ceiling** (quality-ceiling ADR-01) needs the same paired draw over a plain float
+per image, which the `ImageStats` functions cannot take. `paired_ratio_bootstrap` resamples two
+per-image score pools together and reports the ratio of their means. That is a ratio of pool
+means, never a mean of per-image ratios, which a near-zero score would blow up.
 """
 
 from __future__ import annotations
@@ -74,6 +79,15 @@ class SeedAveragedInterval:
 
 
 @dataclass(frozen=True, slots=True)
+class RatioInterval:
+    """Ratio of two paired pools' mean scores (candidate ÷ baseline), with its percentile CI."""
+
+    ratio: float  # mean candidate score / mean baseline score over the whole pool
+    low: float
+    high: float
+
+
+@dataclass(frozen=True, slots=True)
 class SeedAveragedSpread:
     """Bootstrap sds over val images of the two seed-averaged quantities, in mAP points.
 
@@ -82,6 +96,18 @@ class SeedAveragedSpread:
 
     candidate_sd: float  # the candidate's seed-averaged mAP@50: the absolute score's u_image
     delta_sd: float  # the seed-averaged candidate - baseline delta: the delta's u_image
+
+
+def _require_same_stems(candidate: Mapping[str, object], baseline: Mapping[str, object]) -> None:
+    """Refuse two arms that do not cover exactly the same images."""
+    only_candidate = sorted(candidate.keys() - baseline.keys())
+    only_baseline = sorted(baseline.keys() - candidate.keys())
+    if only_candidate or only_baseline:
+        raise UnpairedImagesError(
+            f"the arms score different images: {len(only_candidate)} only in the candidate "
+            f"(first: {only_candidate[:3]}), {len(only_baseline)} only in the baseline "
+            f"(first: {only_baseline[:3]})"
+        )
 
 
 def _pair(
@@ -94,14 +120,7 @@ def _pair(
     against the same labels -- a stale `labels.cache` would otherwise change one arm's ground
     truth without a word.
     """
-    only_candidate = sorted(candidate.keys() - baseline.keys())
-    only_baseline = sorted(baseline.keys() - candidate.keys())
-    if only_candidate or only_baseline:
-        raise UnpairedImagesError(
-            f"the arms score different images: {len(only_candidate)} only in the candidate "
-            f"(first: {only_candidate[:3]}), {len(only_baseline)} only in the baseline "
-            f"(first: {only_baseline[:3]})"
-        )
+    _require_same_stems(candidate, baseline)
 
     stems = sorted(candidate)
     relabelled = [
@@ -175,6 +194,41 @@ def image_bootstrap(
     values = np.array([map50_from_stats([ordered[i] for i in draw]) for draw in draws])
     low, high = _POINTS_PER_UNIT * np.quantile(values, [alpha / 2, 1 - alpha / 2])
     return float(low), float(high)
+
+
+def paired_ratio_bootstrap(
+    candidate: Mapping[str, float],
+    baseline: Mapping[str, float],
+    resamples: int = 10000,
+    alpha: float = 0.05,
+    seed: int = 0,
+) -> RatioInterval:
+    """CI of mean(candidate) ÷ mean(baseline) over paired per-image scores (quality-ceiling ADR-01).
+
+    The candidate is the translations' scores, already averaged over seeds by the caller, and
+    the baseline is their own visible photos' scores. Every resample draws one n-out-of-n set of
+    stems and reads both pools on it, so the CI is paired. Stems are sorted before drawing so a
+    fixed seed reproduces the interval whatever order the pools were built in. The defaults are
+    ADR-01's 10,000 resamples, alpha = 0.05 and seed = 0.
+    """
+    _require_same_stems(candidate, baseline)
+    stems = sorted(candidate)
+    candidate_scores = np.array([candidate[stem] for stem in stems])
+    baseline_scores = np.array([baseline[stem] for stem in stems])
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(0, len(stems), size=(resamples, len(stems)))
+    ratios = candidate_scores[draws].mean(axis=1) / baseline_scores[draws].mean(axis=1)
+    low, high = np.quantile(ratios, [alpha / 2, 1 - alpha / 2])
+    ratio = float(candidate_scores.mean() / baseline_scores.mean())
+    logger.info(
+        "paired ratio bootstrap: %d images x %d resamples, ratio %.4f, CI [%.4f, %.4f]",
+        len(stems),
+        resamples,
+        ratio,
+        low,
+        high,
+    )
+    return RatioInterval(ratio=ratio, low=float(low), high=float(high))
 
 
 def _pair_seeds(
