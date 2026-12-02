@@ -15,8 +15,10 @@ import pytest
 from t2o.analysis.resolvability import (
     UnpairedImagesError,
     UnpairedSeedsError,
+    image_bootstrap,
     non_inferior,
     paired_image_bootstrap,
+    paired_ratio_bootstrap,
     resolves,
     seed_averaged_bootstrap,
     seed_averaged_spread,
@@ -272,3 +274,80 @@ def test_the_spread_refuses_unpaired_seeds_as_the_interval_does() -> None:
 
     with pytest.raises(UnpairedSeedsError, match="different seeds"):
         seed_averaged_spread(candidate, baseline, resamples=RESAMPLES)
+
+
+def _scores(scale: float, seed: int) -> dict[str, float]:
+    """One positive per-image score for every stem `_arm` uses, so pools pair with each other."""
+    rng = np.random.default_rng(seed)
+    return {f"img{i:02d}": float(scale * rng.uniform(0.5, 1.5)) for i in range(POOL_SIZE)}
+
+
+def test_identical_score_pools_give_a_ratio_of_one_with_a_zero_width_interval() -> None:
+    pool = _scores(scale=3.0, seed=0)
+
+    interval = paired_ratio_bootstrap(pool, pool, resamples=RESAMPLES)
+
+    assert (interval.ratio, interval.low, interval.high) == (1.0, 1.0, 1.0)
+
+
+def test_a_fixed_seed_reproduces_the_ratio_interval_and_another_seed_moves_it() -> None:
+    candidate, baseline = _scores(scale=0.8, seed=1), _scores(scale=1.0, seed=2)
+
+    first = paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES, seed=0)
+
+    assert first == paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES, seed=0)
+    assert first != paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES, seed=1)
+
+
+def test_the_ratio_draw_does_not_depend_on_pool_order() -> None:
+    candidate, baseline = _scores(scale=0.8, seed=1), _scores(scale=1.0, seed=2)
+    reversed_candidate = dict(reversed(candidate.items()))
+
+    assert paired_ratio_bootstrap(
+        reversed_candidate, baseline, resamples=RESAMPLES
+    ) == paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES)
+
+
+def test_the_ratio_is_of_pool_means_and_the_interval_brackets_it() -> None:
+    """ADR-01: mean ÷ mean, which differs from the mean of per-image ratios on these pools."""
+    candidate, baseline = _scores(scale=0.8, seed=1), _scores(scale=1.0, seed=2)
+
+    interval = paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES)
+
+    pool_ratio = np.mean(list(candidate.values())) / np.mean(list(baseline.values()))
+    mean_of_ratios = np.mean([candidate[stem] / baseline[stem] for stem in candidate])
+    assert interval.ratio == pytest.approx(pool_ratio)
+    assert interval.ratio != pytest.approx(mean_of_ratios)
+    assert interval.low < interval.ratio < interval.high
+
+
+def test_the_ratio_draw_pairs_the_pools() -> None:
+    """A pool scaled by k has ratio exactly k on every resample, so a paired CI has zero width."""
+    baseline = _scores(scale=1.0, seed=2)
+    candidate = {stem: 0.5 * value for stem, value in baseline.items()}
+
+    interval = paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES)
+
+    assert interval.ratio == pytest.approx(0.5)
+    assert interval.high - interval.low == pytest.approx(0.0, abs=1e-12)
+
+
+def test_score_pools_over_different_images_are_refused() -> None:
+    candidate, baseline = _scores(scale=0.8, seed=1), _scores(scale=1.0, seed=2)
+    del baseline["img07"]
+
+    with pytest.raises(UnpairedImagesError, match="1 only in the candidate"):
+        paired_ratio_bootstrap(candidate, baseline, resamples=RESAMPLES)
+
+
+def test_the_existing_image_intervals_are_byte_identical_to_the_pre_ratio_code() -> None:
+    """Pins both mAP bootstraps: values captured before the stem check was shared with the ratio."""
+    candidate, baseline = _arm(hit_rate=0.8, seed=1), _arm(hit_rate=0.5, seed=2)
+
+    paired = paired_image_bootstrap(candidate, baseline, resamples=RESAMPLES, seed=0)
+    single = image_bootstrap(candidate, resamples=RESAMPLES, seed=0)
+
+    assert paired.low == 0.3680692222518922
+    assert paired.high == 18.462079009440323
+    assert paired.half_width == 9.047004893594215
+    assert single == (24.543017392613784, 47.57235601706408)
