@@ -22,14 +22,43 @@ These three need no weights, so they run on CPU in the fast suite:
 Sharpness and noise are computed on BT.601 luma (the weights ``cv2.cvtColor`` uses), so an RGB
 and a grayscale export of the same scene score alike. Total variation keeps every channel,
 because that is torchmetrics' definition.
+
+The learned scorer is :func:`clip_iqa` (plan Q2, Q6): torchmetrics'
+``CLIPImageQualityAssessment(model_name_or_path="clip_iqa")``, the CLIP-IQA paper's ResNet-50
+CLIP loaded by ``piq``, scored with the default ``"quality"`` prompt pair only (ADR-01). It needs
+two things already on disk, because the server is not trusted to download them mid-run:
+
+- piq's weights at :data:`CLIP_IQA_WEIGHTS` (``~/.cache/clip/RN50.pt``), from
+  :data:`CLIP_IQA_WEIGHTS_URL`. piq hard-codes that cache directory
+  (``piq/feature_extractors/clip.py:82``, piq 0.8.0) and downloads silently into it, so this
+  module checks for the file first and refuses to let piq fetch it.
+- The Hugging Face tokenizer :data:`CLIP_IQA_TOKENIZER`, which torchmetrics uses to tokenise
+  the prompts even for ``clip_iqa`` (``torchmetrics/functional/multimodal/clip_iqa.py:87``).
+  It lives in the normal Hugging Face cache.
+
+The model loads once, on the first call. torchmetrics is imported only at that point, so
+importing this module never pulls in ``transformers``.
 """
 
 from __future__ import annotations
+
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 from torchmetrics.functional.image import total_variation as _tm_total_variation
+
+if TYPE_CHECKING:
+    from torchmetrics.multimodal.clip_iqa import CLIPImageQualityAssessment
+
+# Where piq looks for, and otherwise downloads, its CLIP snapshot (piq/feature_extractors/
+# clip.py:19 and :82). Copy the file here on the server before scoring.
+CLIP_IQA_WEIGHTS = Path("~/.cache/clip/RN50.pt").expanduser()
+CLIP_IQA_WEIGHTS_URL = "https://github.com/photosynthesis-team/piq/releases/download/v0.7.1/RN50.pt"
+CLIP_IQA_TOKENIZER = "openai/clip-vit-base-patch16"
 
 # ITU-R BT.601 luma, the weights OpenCV's RGB->GRAY uses.
 _LUMA_WEIGHTS = (0.299, 0.587, 0.114)
@@ -47,6 +76,10 @@ _MAD_TO_SIGMA = 0.6745
 
 class QualityError(ValueError):
     """An image the scorers cannot read: wrong rank, channel count, or too small."""
+
+
+class ClipIqaWeightsError(RuntimeError):
+    """piq's CLIP-IQA weights are not in its cache, and this module will not download them."""
 
 
 def sharpness(image: Tensor) -> float:
@@ -89,6 +122,45 @@ def total_variation(image: Tensor) -> float:
     """
     _check_image(image)
     return _tm_total_variation(image[None], reduction="sum").item()
+
+
+def clip_iqa(image: Tensor) -> float:
+    """CLIP-IQA's "Good photo." vs "Bad photo." probability for one image. Higher is better.
+
+    Args:
+        image: ``(C, H, W)`` float in ``[0, 1]``, with C = 1 or 3. Grayscale is repeated to RGB.
+
+    Returns:
+        A probability in ``[0, 1]``.
+
+    Raises:
+        ClipIqaWeightsError: piq's weights are not at :data:`CLIP_IQA_WEIGHTS`.
+    """
+    _check_image(image)
+    metric = _load_clip_iqa().to(image.device)
+    metric.update(image.expand(3, -1, -1)[None])
+    # One prompt pair -> compute() returns a Tensor, not a dict (multimodal/clip_iqa.py:219).
+    score = cast(Tensor, metric.compute()).item()
+    metric.reset()
+    return score
+
+
+@cache
+def _load_clip_iqa() -> CLIPImageQualityAssessment:
+    # Checked here, not left to piq: piq would download into its cache without asking.
+    if not CLIP_IQA_WEIGHTS.is_file():
+        raise ClipIqaWeightsError(
+            f"CLIP-IQA weights not found at {CLIP_IQA_WEIGHTS}. "
+            f"Copy {CLIP_IQA_WEIGHTS_URL} there before scoring."
+        )
+    return _build_clip_iqa()
+
+
+def _build_clip_iqa() -> CLIPImageQualityAssessment:
+    """The one place that imports torchmetrics' CLIP-IQA and loads weights. Tests stub it."""
+    from torchmetrics.multimodal.clip_iqa import CLIPImageQualityAssessment
+
+    return CLIPImageQualityAssessment(model_name_or_path="clip_iqa").eval()
 
 
 def _luma(image: Tensor) -> Tensor:
